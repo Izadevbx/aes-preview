@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AES - Computação em Nuvem</title>
+<style>
+/* ================= CSS GLOBAL ================= */
+body{
+margin:0;
+font-family:Arial;
+background:black;
+color:white;
+overflow-x:hidden;
+}
+
+/* FUNDO THREE JS */
+#bg{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-1;
+}
+
+/* HERO */
+.hero{
+height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+gap:15px;
+position:relative;
+}
+
+/* TITULO */
+.hero h1{
+font-size:80px;
+color:#00ffff;
+text-shadow:0 0 30px #00ffff;
+margin:0;
+}
+
+/* BADGE ALUNA */
+.dev-badge{
+position:absolute;
+top:60px;
+left:50%;
+transform:translateX(-50%);
+padding:10px 22px;
+border-radius:50px;
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.2);
+backdrop-filter:blur(10px);
+animation:badgeFloat 4s ease-in-out infinite;
+z-index:5;
+}
+
+.dev-badge-content{
+display:flex;
+align-items:center;
+gap:8px;
+}
+
+.dev-text{
+font-size:14px;
+font-weight:500;
+}
+
+.spark-icon{
+width:16px;
+height:16px;
+stroke:#FFD700;
+animation:sparkSpin 4s linear infinite;
+}
+
+/* BOTÃO FIXO HERO */
+.btn{
+position:absolute;
+bottom:20px; /* distância do botão em relação à base do hero */
+left:50%;
+transform:translateX(-50%);
+padding:12px 30px;
+border-radius:30px;
+background:#00ffff;
+color:black;
+text-decoration:none;
+font-weight:bold;
+transition:0.3s;
+z-index:10;
+}
+
+.btn:hover{
+transform:translateX(-50%) scale(1.05);
+box-shadow:
+0 0 15px #00ffff,
+0 0 30px #00ffff;
+}
+
+/* GRID CARDS */
+.container{
+max-width:1100px;
+margin:auto;
+padding:100px 20px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:40px;
+}
+
+/* CARD CONTAINER */
+.card-container{
+position:relative;
+border-radius:20px;
+padding:2px;
+}
+
+/* BORDA ELÉTRICA */
+.card-container.electric::before{
+content:"";
+position:absolute;
+top:0;
+left:0;
+right:0;
+bottom:0;
+border-radius:20px;
+border:2px solid #00ffff;
+filter:url(#electric-noise);
+box-shadow:
+0 0 10px #00ffff,
+0 0 30px #00ffff,
+0 0 60px #00ffff;
+z-index:0;
+}
+
+/* CARD */
+.card{
+background:rgba(0,0,0,0.9);
+padding:30px;
+border-radius:18px;
+position:relative;
+z-index:1;
+height:100%;
+}
+
+/* TAG */
+.tag{
+display:inline-block;
+padding:6px 14px;
+background:rgba(255,255,255,0.1);
+border-radius:20px;
+font-size:12px;
+margin-bottom:15px;
+letter-spacing:1px;
+}
+
+/* TEXTO */
+.card h2{
+color:#00ffff;
+margin-top:0;
+}
+
+.card p{
+opacity:1;
+line-height:1.6;
+color:#e6e6e6;
+}
+
+/* ANIMAÇÕES */
+@keyframes sparkSpin{
+0%{transform:rotate(0deg)}
+100%{transform:rotate(360deg)}
+}
+
+@keyframes badgeFloat{
+0%{transform:translate(-50%,0)}
+50%{transform:translate(-50%,-6px)}
+100%{transform:translate(-50%,0)}
+}
+</style>
+</head>
+<body>
+
+<!-- FUNDO 3D -->
+<div id="bg"></div>
+
+<!-- ELECTRIC FILTER -->
+<svg class="svg-container">
+<defs>
+<filter id="electric-noise" x="-20%" y="-20%" width="140%" height="140%">
+<feTurbulence type="turbulence" baseFrequency="0.02" numOctaves="10" result="noise1" seed="1"/>
+<feOffset in="noise1" result="offsetNoise1">
+<animate attributeName="dy" values="700;0" dur="6s" repeatCount="indefinite"/>
+</feOffset>
+<feTurbulence type="turbulence" baseFrequency="0.02" numOctaves="10" result="noise2" seed="1"/>
+<feOffset in="noise2" result="offsetNoise2">
+<animate attributeName="dy" values="0;-700" dur="6s" repeatCount="indefinite"/>
+</feOffset>
+<feComposite in="offsetNoise1" in2="offsetNoise2" result="combined"/>
+<feDisplacementMap in="SourceGraphic" in2="combined" scale="30"/>
+</filter>
+</defs>
+</svg>
+
+<header class="hero">
+<!-- BADGE FRONT END -->
+<div class="dev-badge">
+  <div class="dev-badge-content">
+    <span class="dev-text">Aluna: Izabella Barreto</span>
+    <svg class="spark-icon" xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path>
+      <path d="M20 2v4"></path>
+      <path d="M22 4h-4"></path>
+      <circle cx="4" cy="20" r="2"></circle>
+    </svg>
+  </div>
+</div>
+
+<a href="#conteudo" class="btn">Explorar</a>
+</header>
+
+<section id="conteudo" class="container">
+<!-- CARD 1 -->
+<div class="card-container electric">
+<div class="card">
+<div class="tag">Quem criou?</div>
+<h2>Joan Daemen e Vincent Rijmen</h2>
+<p>
+O AES foi desenvolvido pelos criptógrafos
+Joan Daemen e Vincent Rijmen.
+O algoritmo original criado por eles se chama
+<b>Rijndael</b>.
+</p>
+</div>
+</div>
+
+<!-- CARD 2 -->
+<div class="card-container electric">
+<div class="card">
+<div class="tag">O que é?</div>
+<h2>Algoritmo de Criptografia</h2>
+<p>
+AES é um algoritmo de criptografia simétrica
+utilizado para proteger dados digitais.
+Ele é usado em bancos, internet e redes Wi-Fi.
+</p>
+</div>
+</div>
+
+<!-- CARD 3 -->
+<div class="card-container electric">
+<div class="card">
+<div class="tag">Quando foi criado?</div>
+<h2>Padrão de 2001</h2>
+<p>
+O AES foi adotado oficialmente em 2001
+pelo NIST e substituiu o antigo padrão DES.
+</p>
+</div>
+</div>
+
+<!-- CARD 4 -->
+<div class="card-container electric">
+<div class="card">
+<div class="tag">AES no Wi-Fi</div>
+<h2>Segurança WPA2</h2>
+<p>
+O AES começou a ser utilizado nas redes Wi-Fi
+com o padrão WPA2 lançado em 2004.
+</p>
+</div>
+</div>
+</section>
+
+<!-- ================= JS ================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r148/three.min.js"></script>
+<script>
+// ================= HERO + TYPING =================
+(function () {
+  const HERO_ID = "devghost-fixed-hero";
+  const STYLE_ID = "devghost-fixed-style";
+  const css = `
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap');
+  #${HERO_ID}{
+    width:100%;
+    box-sizing:border-box;
+    padding:80px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    background:linear-gradient(180deg,rgba(0,0,0,0.28),rgba(0,0,0,0.45));
+    font-family:'Montserrat',sans-serif;
+    position:relative;
+  }
+  #${HERO_ID} .wrap{
+    max-width:900px;
+    width:100%;
+  }
+  .logo{
+    max-width:160px;
+    margin:0 auto 20px;
+    display:block;
+  }
+  .shine{
+    color:transparent;
+    background-clip:text;
+    -webkit-background-clip:text;
+    animation:shineMove 3s linear infinite;
+  }
+  .shine-blue{
+    background-image:linear-gradient(
+      120deg,
+      rgba(0,174,255,0.6) 40%,
+      rgb(0,174,255) 50%,
+      rgba(0,174,255,0.6) 60%
+    );
+    background-size:200% 100%;
+  }
+  .shine-yellow{
+    background-image:linear-gradient(
+      120deg,
+      rgba(255,199,0,0.6) 40%,
+      rgb(255,199,0) 50%,
+      rgba(255,199,0,0.6) 60%
+    );
+    background-size:200% 100%;
+  }
+  @keyframes shineMove{
+    0%{background-position:200% 0;}
+    100%{background-position:-200% 0;}
+  }
+  #${HERO_ID} h1{
+    font-size:clamp(38px,6vw,70px);
+    font-weight:800;
+    margin:10px 0 20px;
+  }
+  #${HERO_ID} p{
+    max-width:700px;
+    margin:auto;
+    color:#fff;
+    font-size:clamp(15px,1.6vw,20px);
+    min-height:60px;
+  }
+  `;
+  if(!document.getElementById(STYLE_ID)){
+    const style=document.createElement("style");
+    style.id=STYLE_ID;
+    style.innerHTML=css;
+    document.head.appendChild(style);
+  }
+  const HERO_HTML=`
+  <section id="${HERO_ID}">
+    <div class="wrap">
+      <img src="https://i.imgur.com/Wd8OvoI.png" class="logo">
+      <div class="shine shine-blue" style="font-size:15px;margin-bottom:12px;">
+        Disciplina: Computação em nuvem ☁️
+      </div>
+      <h1>
+        <span class="shine shine-yellow">Professor: José Paulo</span>
+      </h1>
+      <p id="hero-typing"></p>
+    </div>
+  </section>
+  `;
+  function insertHero(){
+    if(document.getElementById(HERO_ID)) return;
+    const main=document.querySelector("main")||document.body;
+    main.insertAdjacentHTML("afterbegin",HERO_HTML);
+  }
+  const phrases=[
+    "Tema: AES.",
+    "O que é e para que serve?",
+    "Quem criou?",
+    "Quando foi criada e para qual finalidade?",
+    "A partir de quando passou a ser utilizada no acesso Wi-Fi?"
+  ];
+  function typewriter(el,texts,speed=60,delay=1500){
+    let textIndex=0;
+    let charIndex=0;
+    let deleting=false;
+    function type(){
+      const text=texts[textIndex];
+      if(!deleting){
+        el.textContent=text.substring(0,charIndex++);
+        if(charIndex>text.length){
+          deleting=true;
+          setTimeout(type,delay);
+          return;
+        }
+      }else{
+        el.textContent=text.substring(0,charIndex--);
+        if(charIndex<0){
+          deleting=false;
+          textIndex=(textIndex+1)%texts.length;
+          charIndex=0;
+        }
+      }
+      setTimeout(type,speed);
+    }
+    type();
+  }
+  function startTyping(){
+    const el=document.getElementById("hero-typing");
+    if(!el) return setTimeout(startTyping,200);
+    typewriter(el,phrases);
+  }
+  setTimeout(()=>{
+    insertHero();
+    startTyping();
+  },400);
+})();
+
+// ================= FUNDO 3D =================
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight,0.1,1000);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.getElementById("bg").appendChild(renderer.domElement);
+camera.position.z = 8;
+// Luz
+const light = new THREE.PointLight(0x00ffff,2);
+light.position.set(5,5,5);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0xffffff,0.2));
+// Portal
+const portalGeo = new THREE.TorusGeometry(2.4,0.12,16,100);
+const portalMat = new THREE.MeshStandardMaterial({color:0x00ffff,emissive:0x00ffff,emissiveIntensity:2});
+const portal = new THREE.Mesh(portalGeo,portalMat);
+portal.position.y = -1.2;
+scene.add(portal);
+// Partículas
+const particlesGeo = new THREE.BufferGeometry();
+const positions=[];
+for(let i=0;i<800;i++){
+positions.push((Math.random()-0.5)*20,(Math.random()-0.5)*20,(Math.random()-0.5)*20);
+}
+particlesGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+const particles = new THREE.Points(particlesGeo,new THREE.PointsMaterial({size:0.05,color:0xffffff}));
+scene.add(particles);
+// Mouse
+let mouseX=0, mouseY=0;
+document.addEventListener("mousemove",(e)=>{
+mouseX=(e.clientX/window.innerWidth-0.5)*2;
+mouseY=(e.clientY/window.innerHeight-0.5)*2;
+});
+// Animação
+function animate(){
+requestAnimationFrame(animate);
+portal.rotation.x+=0.01;
+portal.rotation.y+=0.01;
+camera.position.x += (mouseX-camera.position.x)*0.05;
+camera.position.y += (-mouseY-camera.position.y)*0.05;
+camera.lookAt(scene.position);
+particles.rotation.y+=0.0005;
+renderer.render(scene,camera);
+}
+animate();
+// Responsivo
+window.addEventListener("resize",()=>{
+camera.aspect=window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+});
+</script>
+</body>
+</html>
